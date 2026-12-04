@@ -1,4 +1,5 @@
 import config from './config.js';
+import { calculateQuote, isAvailableRegime } from './pricing.js';
 
 export function initializeLanding(root) {
   const controller = new AbortController();
@@ -17,8 +18,10 @@ export function initializeLanding(root) {
     leadStatus.textContent = 'В демонстрационной версии приём заявок отключён.';
     leadStatus.hidden = false;
   }
-  const regime = quoteForm.elements.regime;
-  const formatter = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
+  const { entity, turnover, regime, operations, employees } = quoteForm.elements;
+  const volumeFields = root.querySelector('#quote-volume-fields');
+  const sendQuote = root.querySelector('#send-quote');
+  const formatter = new Intl.NumberFormat('ru-RU');
 
   let activeDialog;
   let returnFocus;
@@ -52,33 +55,52 @@ export function initializeLanding(root) {
   }
 
   function calculate() {
-    const entity = quoteForm.elements.entity.value;
-    const patent = regime.querySelector('[value=patent]');
-    patent.disabled = entity !== 'ip';
-    if (patent.disabled && regime.value === 'patent') regime.value = 'usnIncome';
+    const active = turnover.value === 'active';
+    volumeFields.hidden = !active;
+    operations.disabled = !active;
+    employees.disabled = !active;
 
-    const inputs = Object.fromEntries(new FormData(quoteForm));
-    const rates = Object.entries(inputs).map(([field, value]) => config.prices[field][value]);
-    const minimum = rates.some(rate => !Number.isFinite(rate));
-    const estimate = Object.keys(inputs).reduce((sum, field, index) => {
-      return sum + (rates[index] ?? config.minimumRates[field]);
-    }, 0);
-    const amount = formatter.format(estimate) + ' / мес.';
-    const description = minimum ? 'От ' + amount : amount;
-    total.value = description;
-    const note = minimum
-      ? 'От этой суммы начинается расчёт. Итог зависит от режима и объёма работы.'
-      : 'Стоимость уточним, когда согласуем объём работы.';
-    quoteNote.textContent = config.demoPrices ? 'Демонстрационный расчёт. ' + note : note;
-    lastQuote = { ...inputs, estimate, minimum, demo: config.demoPrices, description };
+    if (!isAvailableRegime(entity.value, turnover.value, regime.value)) regime.value = 'usn';
+    for (const option of regime.options) {
+      const available = isAvailableRegime(entity.value, turnover.value, option.value);
+      option.hidden = !available;
+      option.disabled = !available;
+    }
+
+    const quote = calculateQuote({
+      entity: entity.value,
+      turnover: turnover.value,
+      regime: regime.value,
+      operations: operations.value,
+      employees: employees.valueAsNumber,
+    });
+    sendQuote.disabled = !quote;
+    if (!quote) {
+      total.value = '—';
+      quoteNote.textContent = 'Укажите целое число сотрудников от 0.';
+      lastQuote = null;
+      return;
+    }
+
+    if (quote.estimate === null) {
+      total.value = 'Договорная';
+      quoteNote.textContent = 'Стоимость согласуем индивидуально.';
+    } else {
+      const low = formatter.format(quote.estimate);
+      const amount = quote.estimate === quote.estimateMax ? low : low + '–' + formatter.format(quote.estimateMax);
+      const period = quote.period === 'month' ? 'мес.' : 'квартал';
+      total.value = amount + ' ₽ / ' + period;
+      quoteNote.textContent = quote.operationRate
+        ? formatter.format(quote.operationRate) + ' ₽ за операцию в выбранном диапазоне.'
+        : '';
+    }
+    lastQuote = { ...quote, description: total.value };
   }
 
   function attachQuote(quote) {
     leadQuote = quote;
     root.querySelector('#quote-context').hidden = !quote;
-    root.querySelector('#quote-context-text').textContent = quote
-      ? (quote.demo ? 'Демо · ' : '') + quote.description
-      : '';
+    root.querySelector('#quote-context-text').textContent = quote?.description ?? '';
   }
 
   function showLead({ newRequest = false } = {}) {
@@ -100,7 +122,7 @@ export function initializeLanding(root) {
 
   quoteForm.addEventListener('input', calculate);
   quoteForm.addEventListener('submit', (event) => event.preventDefault());
-  root.querySelector('#send-quote').addEventListener('click', () => {
+  sendQuote.addEventListener('click', () => {
     if (!leadSuccess.hidden) {
       leadSuccess.hidden = true;
       leadForm.hidden = false;
@@ -188,7 +210,6 @@ export function initializeLanding(root) {
     if (location.hash === '#' + liability.id) liability.open = true;
   }
   window.addEventListener('hashchange', revealLiability, { signal });
-  root.querySelector('.responsibility a').addEventListener('click', () => { liability.open = true; });
   revealLiability();
 
   root.querySelector('#year').textContent = new Date().getFullYear();

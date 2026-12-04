@@ -4,6 +4,7 @@ import { DOCUMENT_PATHS } from './document-paths.js';
 import { assetUrl } from './site-base.js';
 import { initializeLanding } from './landing-behavior.js';
 import config from './config.js';
+import { operationBands, regimes, statisticsReportRate } from './pricing.js';
 
 function safeMaxUrl(value) {
   try {
@@ -68,11 +69,6 @@ export function Landing() {
             <article className="service"><span className="icon-tile"><svg aria-hidden="true"><use href="#i-calc"/></svg></span><h3>Налоги и взносы</h3><p>Считаем обязательные платежи и заранее сообщаем, сколько и когда перечислить.</p></article>
             <article className="service"><span className="icon-tile"><svg aria-hidden="true"><use href="#i-chat"/></svg></span><h3>Ответы на требования</h3><p>Разбираем запросы налоговой и других органов, готовим пояснения и документы.</p></article>
           </div>
-          <aside className="responsibility" aria-labelledby="responsibility-title">
-            <span className="icon-tile"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
-            <div><h3 id="responsibility-title">Отвечаем за свои ошибки по договору</h3><p>Если из-за нашей ошибки начислят штрафы или пени, компенсируем их в порядке и пределах, предусмотренных договором.</p></div>
-            <a href="#faq-liability">Как это работает</a>
-          </aside>
         </section>
 
         <section className="process" id="process" aria-labelledby="process-title">
@@ -106,20 +102,43 @@ export function Landing() {
                     <label><input type="radio" id="quote-llc" name="entity" value="llc" /><span>ООО</span></label>
                   </div>
                 </fieldset>
-                <label className="field">Налоговый режим<select id="quote-regime" name="regime"><option value="usnIncome">УСН «Доходы»</option><option value="usnNet">УСН «Доходы − расходы»</option><option value="general">ОСНО</option><option value="patent">Патент</option><option value="unknown">Пока не знаю</option></select></label>
                 <div className="field-row">
-                  <label className="field">Операций в месяц<select id="quote-operations" name="operations"><option value="small">До 20</option><option value="medium">21–50</option><option value="large">51–100</option><option value="custom">Больше 100</option></select></label>
-                  <label className="field">Сотрудников<select id="quote-employees" name="employees"><option value="0">Нет</option><option value="1">1–3</option><option value="2">4–10</option><option value="3">Больше 10</option></select></label>
+                  <label className="field">Обороты
+                    <select id="quote-turnover" name="turnover">
+                      <option value="active">С оборотами</option>
+                      <option value="zero">Без оборотов</option>
+                    </select>
+                  </label>
+                  <label className="field">Налоговый режим
+                    <select id="quote-regime" name="regime">
+                      {regimes.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                    </select>
+                  </label>
+                </div>
+                <div className="field-row" id="quote-volume-fields">
+                  <label className="field">Операций в месяц
+                    <select id="quote-operations" name="operations">
+                      {operationBands.map(({ key, min, max }) => <option key={key} value={key}>{min}–{max}</option>)}
+                      <option value="custom">Свыше 100</option>
+                    </select>
+                  </label>
+                  <label className="field">Сотрудников
+                    <input id="quote-employees" name="employees" type="number" min="0" step="1" defaultValue="0" />
+                  </label>
                 </div>
               </form>
               <div className="quote-card">
                 <div className="quote" aria-live="polite" aria-atomic="true">
                   <p>Стоимость сопровождения</p>
-                  <output id="quote-total" htmlFor="quote-ip quote-llc quote-regime quote-operations quote-employees"></output>
+                  <output id="quote-total" htmlFor="quote-ip quote-llc quote-turnover quote-regime quote-operations quote-employees"></output>
                   <small id="quote-note"></small>
                 </div>
                 <button className="btn btn-dark" id="send-quote" type="button">Отправить расчёт с заявкой</button>
               </div>
+            </div>
+            <div className="calculator-notes">
+              <p>Отчёты в статистику оплачиваются отдельно — {statisticsReportRate} ₽ за отчёт.</p>
+              <p>Импорт/экспорт, работа с маркетплейсами, обособленные подразделения, совмещение налоговых режимов и иные особенности ведения учёта обсуждаются индивидуально.</p>
             </div>
           </div>
         </section>
@@ -128,8 +147,8 @@ export function Landing() {
           <div className="wrap faq-inner">
             <div className="faq-intro"><p className="kicker"><span></span> Частые вопросы</p><h2 id="faq-title">Что важно знать до начала работы</h2><p>О цене, переходе на сопровождение и нашей ответственности по договору.</p></div>
             <div className="faq-list">
-              <details open><summary>От чего зависит стоимость?<span className="faq-toggle" aria-hidden="true"></span></summary><p>От формы бизнеса, налогового режима, числа сотрудников и количества операций. <a className="inline-btn" href="#calculator">Посмотрите расчёт</a> для вашего бизнеса. Точную сумму согласуем, когда уточним объём работы.</p></details>
-              <details id="faq-liability"><summary>Кто отвечает за штрафы и пени?<span className="faq-toggle" aria-hidden="true"></span></summary><p>Если штраф или пени начислены из-за нашей ошибки при оказании услуг, компенсируем их по условиям договора. В договоре фиксируем, за что мы отвечаем, в какие сроки вы передаёте документы и как возмещаются убытки.</p></details>
+              <details open><summary>От чего зависит стоимость?<span className="faq-toggle" aria-hidden="true"></span></summary><p>От формы бизнеса, налогового режима, числа сотрудников и количества операций. Точную сумму согласуем, когда уточним объём работы.</p></details>
+              <details id="faq-liability"><summary>Кто отвечает за штрафы и пени?<span className="faq-toggle" aria-hidden="true"></span></summary><p>Если штраф или пени начислены из-за нашей ошибки при оказании услуг, компенсируем их по условиям договора.</p></details>
               <details><summary>Можно перейти к вам посреди года?<span className="faq-toggle" aria-hidden="true"></span></summary><p>Да. Согласуем дату перехода, проверим остатки, сданную отчётность и ближайшие сроки. Подскажем, какие документы и доступы передать.</p></details>
               <details><summary>Нужно ли приезжать в офис?<span className="faq-toggle" aria-hidden="true"></span></summary><p>Работу можно начать дистанционно. Согласуем канал связи и какие документы можно передавать электронно.</p></details>
               <details><summary>Что делать, если пришло требование из налоговой?<span className="faq-toggle" aria-hidden="true"></span></summary><p>Сообщите, что запрашивает налоговая и когда нужно ответить. Согласуем, можем ли взять задачу и что потребуется для подготовки ответа.</p></details>
@@ -139,15 +158,9 @@ export function Landing() {
 
         <section className="contact" id="contact" aria-labelledby="contact-title">
           <div className="wrap">
-            <div className="contact-panel">
-              <div><p className="kicker"><span></span> Контакты</p><h2 id="contact-title">Передайте нам бухгалтерию</h2><p>Оставьте заявку на сопровождение. Уточним объём работы, подготовим предложение и согласуем дату перехода.</p></div>
-              <div className="contact-actions">
-                <button className="btn btn-dark" type="button" data-open="lead">Подать заявку на сопровождение</button>
-              </div>
-            </div>
             <div className="contact-details">
               <address className="contact-info">
-                <h3>БИЛЛПРОФ в Красноярске</h3>
+                <h2 id="contact-title">БИЛЛПРОФ в Красноярске</h2>
                 <a className="contact-phone" href="tel:+73912191688">+7 (391) 219-16-88</a>
                 <a href="mailto:infob1@billprof.ru">infob1@billprof.ru</a>
                 <div><p>ул. Алексеева, 23, пом. 136</p><p>Пн–пт, 09:00–18:00</p></div>

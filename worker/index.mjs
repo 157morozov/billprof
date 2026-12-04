@@ -1,4 +1,5 @@
 import { DOCUMENT_PATHS } from '../src/document-paths.js';
+import { calculateQuote } from '../src/pricing.js';
 
 const CONSENT_VERSION = '2026-11-26-preview';
 
@@ -9,6 +10,13 @@ const json = (status, data, extra = {}) => new Response(JSON.stringify(data), {
 
 function validateQuote(quote) {
   if (quote === null || quote === undefined) return null;
+  if (typeof quote !== 'object') throw new Error('Invalid quote');
+  if (Object.hasOwn(quote, 'turnover')) {
+    const calculated = calculateQuote(quote);
+    if (!calculated) throw new Error('Invalid quote');
+    return calculated;
+  }
+
   const { entity, regime, operations, employees, estimate, minimum, demo } = quote;
   if (!['ip', 'llc'].includes(entity)
     || !['usnIncome', 'usnNet', 'general', 'patent', 'unknown'].includes(regime)
