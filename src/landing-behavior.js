@@ -86,13 +86,9 @@ export function initializeLanding(root) {
       total.value = 'Договорная';
       quoteNote.textContent = 'Стоимость согласуем индивидуально.';
     } else {
-      const low = formatter.format(quote.estimate);
-      const amount = quote.estimate === quote.estimateMax ? low : low + '–' + formatter.format(quote.estimateMax);
       const period = quote.period === 'month' ? 'мес.' : 'квартал';
-      total.value = amount + ' ₽ / ' + period;
-      quoteNote.textContent = quote.operationRate
-        ? formatter.format(quote.operationRate) + ' ₽ за операцию в выбранном диапазоне.'
-        : '';
+      total.value = formatter.format(quote.estimateMax) + ' ₽ / ' + period;
+      quoteNote.textContent = '';
     }
     lastQuote = { ...quote, description: total.value };
   }

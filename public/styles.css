@@ -37,7 +37,6 @@ p,h1,h2,h3{margin:0}
 .kicker{display:flex;align-items:center;gap:9px;font-size:.83rem;font-weight:800;line-height:1.35;letter-spacing:.105em;text-transform:uppercase}
 .kicker span{width:8px;height:8px;flex:none;background:var(--yellow);border:1px solid #ad8b00;border-radius:50%}
 .hero h1{margin:20px 0 23px;font-size:clamp(2.65rem,4.75vw,4.65rem);font-weight:800;line-height:.99;letter-spacing:-.066em;word-spacing:.035em}
-.hero mark{color:inherit;background:linear-gradient(transparent 77%,var(--yellow) 77%,var(--yellow) 96%,transparent 96%);padding-inline:.025em}
 .hero-desc{font-size:clamp(1rem,1.37vw,1.22rem);line-height:1.52;color:var(--muted);max-width:460px}
 .actions{display:flex;align-items:center;gap:clamp(16px,2vw,29px);margin-top:28px;flex-wrap:wrap}
 .actions .text-button{font-size:.94rem;min-height:44px}
@@ -49,6 +48,8 @@ section[id]{scroll-margin-top:26px}
 h2{font-size:clamp(2.25rem,4vw,3.9rem);line-height:1.02;font-weight:800;letter-spacing:-.066em;word-spacing:.035em}
 .section-head h2,.process h2,.faq h2 h2{margin-top:13px}
 .section-head>p{color:var(--muted);max-width:390px;justify-self:end}
+.service-coverage{margin-top:22px;color:var(--muted)}
+.service-coverage strong{color:var(--ink)}
 .service-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
 .service{min-height:222px;padding:22px 20px;background:var(--white);border:1px solid var(--line);border-radius:14px}
 .icon-tile{width:43px;height:43px;display:inline-grid;place-items:center;background:#ffed9b;border-radius:9px;color:var(--ink)}
@@ -105,7 +106,7 @@ details[open] .faq-toggle::after{transform:rotate(0)}
 .footer-brand{display:grid;justify-items:start;align-content:start;gap:9px}
 .footer p{color:var(--muted);font-size:.88rem}
 .footer .text-button{font-size:.91rem;padding:0}
-.footer-preview{margin-top:23px;padding-top:15px;border-top:1px solid var(--line)}
+.footer-requisites{margin-top:23px;padding-top:15px;border-top:1px solid var(--line)}
 .cookie-banner{position:fixed;z-index:5;right:clamp(12px,3vw,36px);bottom:max(12px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 13px 10px 17px;border:1px solid #cfccbf;border-radius:12px;background:var(--white);box-shadow:0 12px 46px #20201c25}
 .cookie-banner p{font-size:.9rem;line-height:1.35}
 .cookie-banner .btn{min-height:42px;padding:8px 13px;font-size:.86rem;flex:none}

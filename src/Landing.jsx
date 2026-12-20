@@ -5,6 +5,15 @@ import { assetUrl } from './site-base.js';
 import { initializeLanding } from './landing-behavior.js';
 import config from './config.js';
 import { operationBands, regimes, statisticsReportRate } from './pricing.js';
+import { company, office } from './contact.js';
+
+const mapParams = new URLSearchParams({
+  ll: office.entrance,
+  z: '19',
+  mode: 'whatshere',
+  'whatshere[point]': office.entrance,
+  'whatshere[zoom]': '19',
+});
 
 function safeMaxUrl(value) {
   try {
@@ -46,7 +55,7 @@ export function Landing() {
         <section className="hero wrap" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="kicker"><span></span> Бухгалтерия для ИП и ООО</p>
-            <h1 id="hero-title">Вы отвечаете за бизнес. Мы — за налоги, отчёты и <mark>спокойный сон</mark></h1>
+            <h1 id="hero-title">Вы отвечаете за бизнес. Мы — за налоги, отчёты и спокойный сон</h1>
             <p className="hero-desc">Берём на себя бухгалтерский и налоговый учёт и общение с контролирующими органами.</p>
             <div className="actions">
               <a className="btn btn-yellow" href="#calculator"><svg aria-hidden="true"><use href="#i-calc"/></svg>Узнать стоимость</a>
@@ -69,6 +78,7 @@ export function Landing() {
             <article className="service"><span className="icon-tile"><svg aria-hidden="true"><use href="#i-calc"/></svg></span><h3>Налоги и взносы</h3><p>Считаем обязательные платежи и заранее сообщаем, сколько и когда перечислить.</p></article>
             <article className="service"><span className="icon-tile"><svg aria-hidden="true"><use href="#i-chat"/></svg></span><h3>Ответы на требования</h3><p>Разбираем запросы налоговой и других органов, готовим пояснения и документы.</p></article>
           </div>
+          <p className="service-coverage"><strong>Более 10 лет в бухгалтерском сопровождении.</strong> Мы работаем в г. Красноярске, а также удалённо сопровождаем по всей России.</p>
         </section>
 
         <section className="process" id="process" aria-labelledby="process-title">
@@ -137,7 +147,7 @@ export function Landing() {
               </div>
             </div>
             <div className="calculator-notes">
-              <p>Отчёты в статистику оплачиваются отдельно — {statisticsReportRate} ₽ за отчёт.</p>
+              <p>Отчёты в Росстат оплачиваются отдельно — {statisticsReportRate} ₽ за отчёт.</p>
               <p>Импорт/экспорт, работа с маркетплейсами, обособленные подразделения, совмещение налоговых режимов и иные особенности ведения учёта обсуждаются индивидуально.</p>
             </div>
           </div>
@@ -161,18 +171,18 @@ export function Landing() {
             <div className="contact-details">
               <address className="contact-info">
                 <h2 id="contact-title">БИЛЛПРОФ в Красноярске</h2>
-                <a className="contact-phone" href="tel:+73912191688">+7 (391) 219-16-88</a>
-                <a href="mailto:infob1@billprof.ru">infob1@billprof.ru</a>
-                <div><p>ул. Алексеева, 23, пом. 136</p><p>Пн–пт, 09:00–18:00</p></div>
+                <a className="contact-phone" href={office.phoneLink}>{office.phone}</a>
+                <a href={'mailto:' + office.email}>{office.email}</a>
+                <div><p>{office.address}</p><p>Пн–пт, 09:00–18:00</p></div>
                 <button className="text-button" type="button" data-max><span data-max-label>Связь в MAX</span></button>
                 <small id="max-note">Ссылка на чат появится позже.</small>
               </address>
               <div className="map-card" aria-labelledby="map-title">
                 <div className="map-head">
-                  <div><h3 id="map-title">Яндекс Карты</h3><p>Красноярск, ул. Алексеева, 14 · тестовый адрес</p></div>
-                  <a className="text-button" href="https://yandex.ru/maps/?text=%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%8F%D1%80%D1%81%D0%BA%2C%20%D1%83%D0%BB%D0%B8%D1%86%D0%B0%20%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B5%D0%B5%D0%B2%D0%B0%2C%2014" target="_blank" rel="noopener noreferrer">Открыть в Картах ↗</a>
+                  <div><h3 id="map-title">Вход в БЦ «Зенит»</h3><p>Вход в бизнес-центр расположен отдельно от входа в МРТ-центр.</p></div>
+                  <a className="text-button" href={'https://yandex.ru/maps/?' + mapParams} target="_blank" rel="noopener noreferrer">Открыть в Картах ↗</a>
                 </div>
-              <iframe id="office-map" loading="eager" title="Яндекс Карты — тестовый адрес: Красноярск, улица Алексеева, 14" referrerPolicy="no-referrer" src="https://yandex.ru/map-widget/v1/?mode=search&amp;z=16&amp;ll=92.916226%2C56.054819&amp;text=%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%8F%D1%80%D1%81%D0%BA%2C%20%D1%83%D0%BB%D0%B8%D1%86%D0%B0%20%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B5%D0%B5%D0%B2%D0%B0%2C%2014"></iframe>
+                <iframe id="office-map" loading="eager" title="Яндекс Карты — вход в БЦ «Зенит»" referrerPolicy="no-referrer" src={'https://yandex.ru/map-widget/v1/?' + mapParams}></iframe>
               </div>
             </div>
           </div>
@@ -189,7 +199,7 @@ export function Landing() {
             </div>
             <div>
               <h2>Контакты офиса</h2>
-              <address><a href="tel:+73912191688">+7 (391) 219-16-88</a><a href="mailto:infob1@billprof.ru">infob1@billprof.ru</a><p>Красноярск, ул. Алексеева, 23, пом. 136</p><p>Пн–пт, 09:00–18:00</p></address>
+              <address><a href={office.phoneLink}>{office.phone}</a><a href={'mailto:' + office.email}>{office.email}</a><p>{office.address}</p><p>Пн–пт, 09:00–18:00</p></address>
             </div>
             <div>
               <h2>Документы</h2>
@@ -202,7 +212,7 @@ export function Landing() {
               </ul>
             </div>
           </div>
-          <p className="footer-preview">Юридическое наименование, ИНН, ОГРН или ОГРНИП и юридический адрес уточняются для публичной версии.</p>
+          <p className="footer-requisites">{company.name} · ИНН {company.inn} · КПП {company.kpp} · ОГРН {company.ogrn}</p>
         </div>
       </footer>
 

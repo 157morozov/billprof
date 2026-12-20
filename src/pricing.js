@@ -6,14 +6,17 @@ export const regimes = [
   ['unknown', 'Пока не знаю'],
 ];
 
+const activeAusnBase = 1000;
+const ausnOperationRate = 25;
+
 const tariffs = {
   llc: {
     zero: { usn: 3500, general: 4500, ausn: 1000 },
-    active: { usn: 5000, general: 6000, ausn: 4500 },
+    active: { usn: 5000, general: 6000, ausn: activeAusnBase },
   },
   ip: {
     zero: { usn: 1500, general: 2500, patent: 2000 },
-    active: { usn: 3500, general: 4000, ausn: 2500, patent: null },
+    active: { usn: 3500, general: 4000, ausn: activeAusnBase, patent: null },
   },
 };
 
@@ -67,9 +70,10 @@ export function calculateQuote({ entity, turnover, regime, operations, employees
 
   if (base == null || (active && operations === 'custom')) return quote;
   const employeeRate = regime === 'ausn' ? 1000 : 1500;
+  const operationRate = band ? (regime === 'ausn' ? ausnOperationRate : band.rate) : null;
   const subtotal = base + headcount * employeeRate;
-  const estimate = subtotal + (band ? band.min * band.rate : 0);
-  const estimateMax = subtotal + (band ? band.max * band.rate : 0);
+  const estimate = subtotal + (band ? band.min * operationRate : 0);
+  const estimateMax = subtotal + (band ? band.max * operationRate : 0);
   if (!Number.isSafeInteger(estimateMax)) return null;
-  return { ...quote, estimate, estimateMax, operationRate: band?.rate ?? null };
+  return { ...quote, estimate, estimateMax, operationRate };
 }
