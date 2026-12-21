@@ -1,3 +1,5 @@
+import { content, template } from './content.js';
+const prices = content.prices;
 export const regimes = [
   ['usn', 'УСН'],
   ['general', 'ОСНО'],
@@ -6,35 +8,21 @@ export const regimes = [
   ['unknown', 'Пока не знаю'],
 ];
 
-const activeAusnBase = 1000;
-const ausnOperationRate = 25;
-
 const tariffs = {
   llc: {
-    zero: { usn: 3500, general: 4500, ausn: 1000 },
-    active: { usn: 5000, general: 6000, ausn: activeAusnBase },
+    zero: { usn: prices.llc_zero_usn, general: prices.llc_zero_general, ausn: prices.llc_zero_ausn },
+    active: { usn: prices.llc_active_usn, general: prices.llc_active_general, ausn: prices.ausnBase },
   },
   ip: {
-    zero: { usn: 1500, general: 2500, patent: 2000 },
-    active: { usn: 3500, general: 4000, ausn: activeAusnBase, patent: null },
+    zero: { usn: prices.ip_zero_usn, general: prices.ip_zero_general, patent: prices.ip_zero_patent },
+    active: { usn: prices.ip_active_usn, general: prices.ip_active_general, ausn: prices.ausnBase, patent: null },
   },
 };
-
-// «Лист1», K17:L27. The rate in a band applies to each operation.
-export const operationBands = [
-  { key: '10', min: 0, max: 10, rate: 210 },
-  { key: '20', min: 11, max: 20, rate: 205 },
-  { key: '30', min: 21, max: 30, rate: 202 },
-  { key: '40', min: 31, max: 40, rate: 198 },
-  { key: '50', min: 41, max: 50, rate: 195 },
-  { key: '60', min: 51, max: 60, rate: 191 },
-  { key: '70', min: 61, max: 70, rate: 184 },
-  { key: '80', min: 71, max: 80, rate: 180 },
-  { key: '90', min: 81, max: 90, rate: 176 },
-  { key: '100', min: 91, max: 100, rate: 170 },
-];
-
-export const statisticsReportRate = 500;
+export const operationBands = Array.from({length:10}, (_, i) => {
+  const max = (i+1)*10;
+  return {key:String(max), min: i ? max-9 : 0, max, rate:prices['band'+max]};
+});
+export const statisticsReportRate = template ? '@@prices.statistics@@' : prices.statistics;
 
 function tariffsFor(entity, turnover) {
   if (!Object.hasOwn(tariffs, entity)) return null;
@@ -53,7 +41,7 @@ export function calculateQuote({ entity, turnover, regime, operations, employees
   const band = active ? operationBands.find(item => item.key === operations) : null;
   if (active && !band && operations !== 'custom') return null;
   const headcount = active ? employees : 0;
-  if (!Number.isSafeInteger(headcount) || headcount < 0) return null;
+  if (!Number.isSafeInteger(headcount) || headcount < 0 || headcount > 1000000) return null;
 
   const base = tariffsFor(entity, turnover)[regime];
   const quote = {
@@ -69,8 +57,8 @@ export function calculateQuote({ entity, turnover, regime, operations, employees
   };
 
   if (base == null || (active && operations === 'custom')) return quote;
-  const employeeRate = regime === 'ausn' ? 1000 : 1500;
-  const operationRate = band ? (regime === 'ausn' ? ausnOperationRate : band.rate) : null;
+  const employeeRate = regime === 'ausn' ? prices.ausnEmployee : prices.employee;
+  const operationRate = band ? (regime === 'ausn' ? prices.ausnRate : band.rate) : null;
   const subtotal = base + headcount * employeeRate;
   const estimate = subtotal + (band ? band.min * operationRate : 0);
   const estimateMax = subtotal + (band ? band.max * operationRate : 0);

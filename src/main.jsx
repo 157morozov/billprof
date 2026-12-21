@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { createRoot } from 'react-dom/client';
+import { content } from './content.js';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router';
 import { Landing } from './Landing.jsx';
 import { DocumentPage, documents } from './documents.jsx';
@@ -7,10 +8,11 @@ import { DOCUMENT_PATHS } from './document-paths.js';
 import { siteBase } from './site-base.js';
 
 const cookieName = 'billprof_cookie_notice';
-const homeTitle = 'Биллпроф — бухгалтерия для ИП и ООО';
+const homeTitle = content.seo.title;
 
 function CookieNotice() {
-  const [visible, setVisible] = useState(() => !document.cookie.split('; ').includes(cookieName + '=1'));
+  const [visible, setVisible] = useState(false);
+  useLayoutEffect(() => setVisible(!document.cookie.split('; ').includes(cookieName + '=1')), []);
 
   function acknowledge() {
     const secure = window.location.protocol === 'https:' ? '; Secure' : '';
@@ -33,8 +35,12 @@ function RouteEffects() {
   const doc = Object.keys(DOCUMENT_PATHS).find(key => DOCUMENT_PATHS[key] === pathname.replace(/\/$/, ''));
 
   useLayoutEffect(() => {
-    document.title = doc ? documents[doc].title + ' — Биллпроф' : pathname === '/' ? homeTitle : 'Страница не найдена — Биллпроф';
+    document.title = doc ? documents[doc].title + ' (Биллпроф)' : pathname === '/' ? homeTitle : 'Страница не найдена (Биллпроф)';
+    if (document.getElementById('site-data')) {
+      document.querySelector('meta[name=robots]').content = doc ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+    }
     const target = hash && document.getElementById(hash.slice(1));
+    if (target?.tagName === 'DETAILS') target.open = true;
     if (target) target.scrollIntoView({ block: 'start', behavior: 'instant' });
     else if (previous.current !== pathname) window.scrollTo({ top: 0, behavior: 'instant' });
     if (doc && previous.current && previous.current !== pathname && !target) {
@@ -62,4 +68,6 @@ function App() {
   );
 }
 
-createRoot(document.getElementById('app')).render(<App />);
+const container = document.getElementById('app');
+if (container.hasChildNodes()) hydrateRoot(container, <App />);
+else createRoot(container).render(<App />);

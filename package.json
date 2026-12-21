@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "preview": "node scripts/preview.mjs",
-    "build:pages": "node scripts/build-pages.mjs"
+    "preview": "sh scripts/start.sh",
+    "build:pages": "node scripts/build-pages.mjs",
+    "start": "sh scripts/start.sh"
   },
   "dependencies": {
     "react": "19.3.1",

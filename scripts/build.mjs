@@ -1,46 +1,31 @@
-import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { extname } from 'node:path';
 import { build } from 'esbuild';
-
-const mime = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.jpg': 'image/jpeg',
-  '.woff2': 'font/woff2',
-  '.txt': 'text/plain; charset=utf-8',
-};
-
-const browser = await build({
-  entryPoints: ['src/main.jsx'],
-  bundle: true,
-  write: false,
-  format: 'esm',
-  jsx: 'automatic',
-  minify: true,
-  define: { 'process.env.NODE_ENV': '"production"' },
+import { cp, mkdir, writeFile, readFile } from 'node:fs/promises';
+const dir = 'dist/client';
+await mkdir(dir, { recursive: true });
+await cp('public', dir, { recursive: true });
+const base = { bundle: true, jsx: 'automatic', format: 'esm', minify: true };
+await build({
+  ...base,
+  entryPoints: ['src/main.jsx', 'src/admin.jsx'],
+  outdir: dir,
+  entryNames: '[name]-[hash]',
+  metafile: true,
+  define: { BILLPROF_STATIC: 'false' },
+}).then(async (result) => {
+  const manifest = {};
+  for (const [file, info] of Object.entries(result.metafile.outputs)) {
+    if (info.entryPoint) manifest[info.entryPoint.split('/').pop().split('.')[0]] = file.split('/').pop();
+  }
+  await writeFile(dir + '/manifest.json', JSON.stringify(manifest));
 });
-
-const files = (await readdir('public', { recursive: true, withFileTypes: true })).filter(file => file.isFile());
-const assets = {
-  '/app.js': [mime['.js'], Buffer.from(browser.outputFiles[0].contents).toString('base64')],
-};
-for (const file of files) {
-  const path = file.parentPath + '/' + file.name;
-  assets[path.slice('public'.length)] = [mime[extname(path)], (await readFile(path)).toString('base64')];
-}
-
-const worker = await build({
-  entryPoints: ['worker/index.mjs'],
-  bundle: true,
-  write: false,
-  format: 'esm',
-  platform: 'neutral',
-  banner: { js: 'const ASSETS = ' + JSON.stringify(assets) + ';' },
+await build({
+  ...base,
+  entryPoints: ['scripts/prerender.jsx'],
+  platform: 'node',
+  packages: 'external',
+  define: { PRERENDER: 'true', BILLPROF_STATIC: 'false' },
+  outfile: 'dist/prerender.mjs',
 });
-
-await mkdir('dist/server', { recursive: true });
-const temporaryFile = 'dist/server/index.' + process.pid + '.tmp';
-await writeFile(temporaryFile, worker.outputFiles[0].contents);
-await rename(temporaryFile, 'dist/server/index.js');
+const { markup } = await import('../dist/prerender.mjs');
+await writeFile(dir + '/landing.html', markup);
+await writeFile(dir + '/defaults.json', await readFile('src/defaults.json'));

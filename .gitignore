@@ -6,3 +6,8 @@ node_modules/
 .idea/
 .env.*
 !.env.example
+
+.venv/
+.local/
+__pycache__/
+.pytest_cache/

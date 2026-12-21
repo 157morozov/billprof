@@ -1,10 +1,13 @@
-import { useLayoutEffect, useRef } from 'react';
+import { Services } from './Services.jsx';
 import { Link } from 'react-router';
 import { DOCUMENT_PATHS } from './document-paths.js';
 import { assetUrl } from './site-base.js';
-import { initializeLanding } from './landing-behavior.js';
-import config from './config.js';
-import { operationBands, regimes, statisticsReportRate } from './pricing.js';
+import { useLead, useNavigation } from './landing-behavior.js';
+
+import { Calculator, useCalculation } from './Calculator.jsx';
+import { LeadDialog } from './LeadDialog.jsx';
+import { content, theme, heroImage, template } from './content.js';
+import { Holiday } from './Holiday.jsx';
 import { company, office } from './contact.js';
 
 const mapParams = new URLSearchParams({
@@ -24,144 +27,108 @@ function safeMaxUrl(value) {
   }
 }
 
-const maxUrl = safeMaxUrl(config.maxUrl);
+const maxUrl = safeMaxUrl(office.maxUrl);
+
+const navigation = [
+  ['services', 'Услуги'], ['calculator', 'Стоимость'], ['process', 'Как работаем'],
+  ['faq', 'Вопросы'], ['contact', 'Контакты'],
+];
+
+const [longitude, latitude] = office.entrance.split(',');
+const routeUrl = template ? '@@route@@' : 'https://yandex.ru/maps/?rtext=~' + latitude + ',' + longitude + '&rtt=auto';
 
 export function Landing() {
-  const root = useRef(null);
-  useLayoutEffect(() => initializeLanding(root.current), []);
-
+  const calculation = useCalculation();
+  const lead = useLead(calculation);
+  const { header, menu, setMenu, active, compact } = useNavigation();
+  function requestLead() {
+    setMenu(false);
+    lead.openLead();
+  }
   return (
-    <div ref={root}>
+    <div id="top">
       <svg className="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7m-7 4h1m5 0h1m-7 4h1m5 0h1m-7 3h1m5 0h1"/></symbol>
         <symbol id="i-ledger" viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4m-4 5h4m-4 5h4m3-9h6m-6 4h6m-6 4h4"/></symbol>
-        <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zm0 0v6h6M8 14l2.5 2.5L16 11"/></symbol>
-        <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-3.8-.8L4 20l.9-4.1a8.5 8.5 0 1 1 15.6-4.4Z"/><path d="M8.5 10.5h7m-7 3h4"/></symbol>
+        <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zm0 0v6h6"/></symbol>
+        <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-3.8-.8L4 20l.9-4.1a8.5 8.5 0 1 1 15.6-4.4Z"/></symbol>
         <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
         <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
       </svg>
 
-      <header className="masthead" id="top">
+      <header ref={header} className={'masthead' + (compact ? ' compact' : '')} onKeyDown={e => {
+        if (menu && e.key === 'Escape') {
+          setMenu(false);
+          header.current.querySelector('.menu-toggle').focus();
+        }
+      }}>
         <div className="wrap masthead-inner">
-          <a className="brand" href="#top"><img src={assetUrl('brand-black.svg')} width="309" height="63" alt="Биллпроф" /></a>
-          <nav aria-label="Разделы сайта">
-            <a href="#services">Услуги</a><a href="#calculator">Стоимость</a><a href="#faq">Вопросы</a><a href="#contact">Контакты</a>
+          <a className="brand" href="#top" onClick={() => setMenu(false)}><img src={assetUrl('brand-black.svg')} width="309" height="63" alt="Биллпроф" /></a>
+          <a className="head-phone" href={office.phoneLink}><span>{office.phone}</span><span>Позвонить</span></a>
+          <button type="button" className="menu-toggle" aria-controls="navigation" aria-expanded={menu} aria-label={menu ? 'Закрыть меню' : 'Открыть меню'} onClick={() => setMenu(!menu)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={menu ? 'M5 5l14 14M5 19 19 5' : 'M2 5h20M2 12h20M2 19h20'}/></svg>
+          </button>
+          <nav id="navigation" className={menu ? 'expanded' : ''} aria-label="Разделы сайта">
+            {navigation.map(([id,label]) => <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined} onClick={() => setMenu(false)}>{label}</a>)}
+            <button type="button" className="btn btn-yellow" onClick={requestLead}>{content.hero.apply}</button>
           </nav>
-          <button className="btn btn-outline head-cta" type="button" data-open="lead">Оставить заявку</button>
+          <button className="btn btn-outline head-cta" type="button" onClick={requestLead}>{content.hero.apply}</button>
         </div>
       </header>
 
       <main>
         <section className="hero wrap" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <p className="kicker"><span></span> Бухгалтерия для ИП и ООО</p>
-            <h1 id="hero-title">Вы отвечаете за бизнес. Мы — за налоги, отчёты и спокойный сон</h1>
-            <p className="hero-desc">Берём на себя бухгалтерский и налоговый учёт и общение с контролирующими органами.</p>
+            <p className="kicker">{content.hero.kicker}</p>
+            <h1 id="hero-title">{content.hero.heading}</h1>
+            <p className="hero-desc">{content.hero.description}</p>
             <div className="actions">
-              <a className="btn btn-yellow" href="#calculator"><svg aria-hidden="true"><use href="#i-calc"/></svg>Узнать стоимость</a>
-              <button className="text-button" type="button" data-open="lead">Оставить заявку</button>
+              <a className="btn btn-yellow" href="#calculator"><svg aria-hidden="true"><use href="#i-calc"/></svg>{content.hero.price}</a>
+              <button className="text-button" type="button" onClick={requestLead}>{content.hero.apply}</button>
             </div>
           </div>
-          <div className="hero-visual">
-            <img src={assetUrl('hero.jpg')} width="1024" height="1024" fetchPriority="high" alt="" />
+          <div className="hero-visual" data-theme={theme}>
+            <img src={assetUrl(heroImage)} width="1024" height="1024" fetchPriority="high" alt="Печатающий калькулятор БИЛЛПРОФ" />
+            <Holiday />
           </div>
         </section>
 
-        <section className="services wrap" id="services" aria-labelledby="services-title">
-          <div className="section-head">
-            <div><p className="kicker"><span></span> Услуги</p><h2 id="services-title">Что берём на себя</h2></div>
-            <p>От первичных документов до ответов на требования. Объём работ согласуем при подключении.</p>
-          </div>
-          <div className="service-grid">
-            <article className="service"><span className="icon-tile"><svg aria-hidden="true"><use href="#i-ledger"/></svg></span><h3>Ведение учёта</h3><p>Разбираем первичные документы, отражаем операции и следим, чтобы данные сходились.</p></article>
-            <article className="service"><span className="icon-tile"><svg aria-hidden="true"><use href="#i-file"/></svg></span><h3>Отчётность</h3><p>Готовим и сдаём декларации и расчёты, проверяем, что отчётность приняли.</p></article>
-            <article className="service"><span className="icon-tile"><svg aria-hidden="true"><use href="#i-calc"/></svg></span><h3>Налоги и взносы</h3><p>Считаем обязательные платежи и заранее сообщаем, сколько и когда перечислить.</p></article>
-            <article className="service"><span className="icon-tile"><svg aria-hidden="true"><use href="#i-chat"/></svg></span><h3>Ответы на требования</h3><p>Разбираем запросы налоговой и других органов, готовим пояснения и документы.</p></article>
-          </div>
-          <p className="service-coverage"><strong>Более 10 лет в бухгалтерском сопровождении.</strong> Мы работаем в г. Красноярске, а также удалённо сопровождаем по всей России.</p>
-        </section>
+        <ul className="benefits wrap" aria-label="Преимущества">
+          <li><strong>{content.benefits.title1}</strong><span>{content.benefits.body1}</span></li>
+          <li><strong>{content.benefits.title2}</strong><span>{content.benefits.body2}</span></li>
+          <li><strong>{content.benefits.title3}</strong><a href="#faq-liability" onClick={() => { document.getElementById('faq-liability').open = true; }}>{content.benefits.body3}</a></li>
+        </ul>
+        <Services />
+
+        <Calculator calculation={calculation} openLead={lead.openLead}/>
 
         <section className="process" id="process" aria-labelledby="process-title">
           <div className="wrap process-inner">
             <div className="process-intro">
-              <p className="kicker"><span></span> Как работаем</p>
-              <h2 id="process-title">Как передать<br />нам бухгалтерию</h2>
-              <p>Подключим учёт с нуля или примем его у вашего бухгалтера.</p>
-              <button className="btn btn-yellow" type="button" data-open="lead">Подать заявку на сопровождение</button>
+              <h2 id="process-title">{content.process.heading}</h2>
+              <button className="btn btn-yellow" type="button" onClick={requestLead}>{content.process.button}</button>
             </div>
             <ol className="steps">
-              <li><span aria-hidden="true">01</span><div><h3>Знакомимся с бизнесом</h3><p>Уточняем налоговый режим, сколько у вас сотрудников и операций в месяц.</p></div></li>
-              <li><span aria-hidden="true">02</span><div><h3>Согласуем стоимость и объём работ</h3><p>Фиксируем, кто за что отвечает и как будем обмениваться документами.</p></div></li>
-              <li><span aria-hidden="true">03</span><div><h3>Принимаем учёт</h3><p>Проверяем данные и сообщаем, какие документы и платежи нужны в ближайшее время.</p></div></li>
+              <li><span aria-hidden="true">01</span><div><h3>{content.process.title1}</h3><p>{content.process.body1}</p></div></li>
+              <li><span aria-hidden="true">02</span><div><h3>{content.process.title2}</h3><p>{content.process.body2}</p></div></li>
+              <li><span aria-hidden="true">03</span><div><h3>{content.process.title3}</h3><p>{content.process.body3}</p></div></li>
             </ol>
-          </div>
-        </section>
-
-        <section className="calculator" id="calculator" aria-labelledby="calculator-title">
-          <div className="wrap calculator-inner">
-            <div className="section-head">
-              <div><p className="kicker"><span></span> Калькулятор</p><h2 id="calculator-title">Сколько стоит сопровождение?</h2></div>
-              <p>Сумма появится сразу, без телефона и заявки.</p>
-            </div>
-            <div className="calculator-grid">
-              <form id="quote-form" aria-label="Параметры расчёта">
-                <fieldset>
-                  <legend>Форма бизнеса</legend>
-                  <div className="segments">
-                    <label><input type="radio" id="quote-ip" name="entity" value="ip" defaultChecked /><span>ИП</span></label>
-                    <label><input type="radio" id="quote-llc" name="entity" value="llc" /><span>ООО</span></label>
-                  </div>
-                </fieldset>
-                <div className="field-row">
-                  <label className="field">Обороты
-                    <select id="quote-turnover" name="turnover">
-                      <option value="active">С оборотами</option>
-                      <option value="zero">Без оборотов</option>
-                    </select>
-                  </label>
-                  <label className="field">Налоговый режим
-                    <select id="quote-regime" name="regime">
-                      {regimes.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-                    </select>
-                  </label>
-                </div>
-                <div className="field-row" id="quote-volume-fields">
-                  <label className="field">Операций в месяц
-                    <select id="quote-operations" name="operations">
-                      {operationBands.map(({ key, min, max }) => <option key={key} value={key}>{min}–{max}</option>)}
-                      <option value="custom">Свыше 100</option>
-                    </select>
-                  </label>
-                  <label className="field">Сотрудников
-                    <input id="quote-employees" name="employees" type="number" min="0" step="1" defaultValue="0" />
-                  </label>
-                </div>
-              </form>
-              <div className="quote-card">
-                <div className="quote" aria-live="polite" aria-atomic="true">
-                  <p>Стоимость сопровождения</p>
-                  <output id="quote-total" htmlFor="quote-ip quote-llc quote-turnover quote-regime quote-operations quote-employees"></output>
-                  <small id="quote-note"></small>
-                </div>
-                <button className="btn btn-dark" id="send-quote" type="button">Отправить расчёт с заявкой</button>
-              </div>
-            </div>
-            <div className="calculator-notes">
-              <p>Отчёты в Росстат оплачиваются отдельно — {statisticsReportRate} ₽ за отчёт.</p>
-              <p>Импорт/экспорт, работа с маркетплейсами, обособленные подразделения, совмещение налоговых режимов и иные особенности ведения учёта обсуждаются индивидуально.</p>
-            </div>
           </div>
         </section>
 
         <section className="faq" id="faq" aria-labelledby="faq-title">
           <div className="wrap faq-inner">
-            <div className="faq-intro"><p className="kicker"><span></span> Частые вопросы</p><h2 id="faq-title">Что важно знать до начала работы</h2><p>О цене, переходе на сопровождение и нашей ответственности по договору.</p></div>
+            <h2 id="faq-title">Частые вопросы</h2>
             <div className="faq-list">
-              <details open><summary>От чего зависит стоимость?<span className="faq-toggle" aria-hidden="true"></span></summary><p>От формы бизнеса, налогового режима, числа сотрудников и количества операций. Точную сумму согласуем, когда уточним объём работы.</p></details>
-              <details id="faq-liability"><summary>Кто отвечает за штрафы и пени?<span className="faq-toggle" aria-hidden="true"></span></summary><p>Если штраф или пени начислены из-за нашей ошибки при оказании услуг, компенсируем их по условиям договора.</p></details>
-              <details><summary>Можно перейти к вам посреди года?<span className="faq-toggle" aria-hidden="true"></span></summary><p>Да. Согласуем дату перехода, проверим остатки, сданную отчётность и ближайшие сроки. Подскажем, какие документы и доступы передать.</p></details>
-              <details><summary>Нужно ли приезжать в офис?<span className="faq-toggle" aria-hidden="true"></span></summary><p>Работу можно начать дистанционно. Согласуем канал связи и какие документы можно передавать электронно.</p></details>
-              <details><summary>Что делать, если пришло требование из налоговой?<span className="faq-toggle" aria-hidden="true"></span></summary><p>Сообщите, что запрашивает налоговая и когда нужно ответить. Согласуем, можем ли взять задачу и что потребуется для подготовки ответа.</p></details>
+              <details open><summary>{content.faq.q1}<span className="faq-toggle" aria-hidden="true"></span></summary><p>{content.faq.a1}</p></details>
+              <details id="faq-liability" ><summary>{content.faq.q2}<span className="faq-toggle" aria-hidden="true"></span></summary><p>{content.faq.a2}</p></details>
+              <details><summary>{content.faq.q3}<span className="faq-toggle" aria-hidden="true"></span></summary><p>{content.faq.a3}</p></details>
+              <details><summary>{content.faq.q4}<span className="faq-toggle" aria-hidden="true"></span></summary><p>{content.faq.a4}</p></details>
+              <details><summary>{content.faq.q5}<span className="faq-toggle" aria-hidden="true"/></summary><p>{content.faq.a5}</p></details>
+              <details><summary>{content.faq.q6}<span className="faq-toggle" aria-hidden="true"/></summary><p>{content.faq.a6}</p></details>
+              <details><summary>{content.faq.q7}<span className="faq-toggle" aria-hidden="true"/></summary><p>{content.faq.a7}</p></details>
+              <details><summary>{content.faq.q8}<span className="faq-toggle" aria-hidden="true"/></summary><p>{content.faq.a8}</p></details>
+              <details><summary>{content.faq.q9}<span className="faq-toggle" aria-hidden="true"></span></summary><p>{content.faq.a9}</p></details>
             </div>
           </div>
         </section>
@@ -173,16 +140,16 @@ export function Landing() {
                 <h2 id="contact-title">БИЛЛПРОФ в Красноярске</h2>
                 <a className="contact-phone" href={office.phoneLink}>{office.phone}</a>
                 <a href={'mailto:' + office.email}>{office.email}</a>
-                <div><p>{office.address}</p><p>Пн–пт, 09:00–18:00</p></div>
-                <button className="text-button" type="button" data-max><span data-max-label>Связь в MAX</span></button>
-                <small id="max-note">Ссылка на чат появится позже.</small>
+                <div><p>{office.address}</p><p>{office.hours}</p></div>
+                <a className="text-button" hidden={!maxUrl} href={maxUrl || undefined} target="_blank" rel="noopener noreferrer">Написать в MAX</a>
+                <a className="text-button" href="https://yandex.ru/maps/org/zenit/118070908971/gallery/" target="_blank" rel="noopener noreferrer">Фото БЦ «Зенит»</a>
               </address>
               <div className="map-card" aria-labelledby="map-title">
                 <div className="map-head">
-                  <div><h3 id="map-title">Вход в БЦ «Зенит»</h3><p>Вход в бизнес-центр расположен отдельно от входа в МРТ-центр.</p></div>
-                  <a className="text-button" href={'https://yandex.ru/maps/?' + mapParams} target="_blank" rel="noopener noreferrer">Открыть в Картах ↗</a>
+                  <div><h3 id="map-title">Вход в БЦ «Зенит»</h3><p>{office.directions}</p></div>
+                  <a className="text-button" href={routeUrl} target="_blank" rel="noopener noreferrer">Построить маршрут</a>
                 </div>
-                <iframe id="office-map" loading="eager" title="Яндекс Карты — вход в БЦ «Зенит»" referrerPolicy="no-referrer" src={'https://yandex.ru/map-widget/v1/?' + mapParams}></iframe>
+                <iframe id="office-map" loading="eager" title="Вход в БЦ «Зенит»" referrerPolicy="no-referrer" src={template ? '@@map@@' : 'https://yandex.ru/map-widget/v1/?' + mapParams}></iframe>
               </div>
             </div>
           </div>
@@ -194,12 +161,12 @@ export function Landing() {
           <div className="footer-columns">
             <div className="footer-brand">
               <a className="brand" href="#top"><img src={assetUrl('brand-black.svg')} width="309" height="63" alt="Биллпроф" /></a>
-              <p>Бухгалтерское сопровождение для ИП и ООО в Красноярске.</p>
-              <p>© <span id="year">2026</span> Биллпроф</p>
+              <p>{content.hero.kicker} и по всей России.</p>
+              <p>© {template ? '@@year@@' : content.year || new Date().getFullYear()} Биллпроф</p>
             </div>
             <div>
-              <h2>Контакты офиса</h2>
-              <address><a href={office.phoneLink}>{office.phone}</a><a href={'mailto:' + office.email}>{office.email}</a><p>{office.address}</p><p>Пн–пт, 09:00–18:00</p></address>
+              <h2>Разделы сайта</h2>
+              <ul>{navigation.map(([id,label]) => <li key={id}><a href={'#' + id}>{label}</a></li>)}</ul>
             </div>
             <div>
               <h2>Документы</h2>
@@ -212,45 +179,16 @@ export function Landing() {
               </ul>
             </div>
           </div>
-          <p className="footer-requisites">{company.name} · ИНН {company.inn} · КПП {company.kpp} · ОГРН {company.ogrn}</p>
+          <p className="footer-requisites">
+            <span>{company.name}</span>
+            <span>ИНН {company.inn}</span>
+            <span>КПП {company.kpp}</span>
+            <span>ОГРН {company.ogrn}</span>
+          </p>
         </div>
       </footer>
 
-      <dialog id="lead" aria-labelledby="lead-title">
-        <div className="dialog-body">
-          <button className="icon-button" type="button" data-close aria-label="Закрыть"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
-          <h2 id="lead-title">Оставить заявку</h2>
-          <p className="dialog-intro">Укажите контакт и кратко опишите задачу. Для локальной проверки используйте тестовые данные.</p>
-          <form id="lead-form">
-            <div className="quote-context" id="quote-context" hidden>
-              <span id="quote-context-text"></span><button type="button" className="inline-btn" id="edit-quote">Изменить</button><button type="button" className="icon-button" id="remove-quote" aria-label="Убрать расчёт"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
-            </div>
-            <label className="field">Ваше имя<input name="name" autoComplete="name" placeholder="Имя" required maxLength="100" /></label>
-            <label className="field">Телефон или электронная почта<input name="contact" placeholder="+7 … или name@mail.ru" required maxLength="160" /></label>
-            <label className="field">Чем помочь? <span className="optional">Необязательно</span><textarea name="message" rows="3" maxLength="1200" placeholder="Например, нужно перенести учёт ИП с сотрудниками"></textarea></label>
-            <div className="consent-field">
-              <label className="consent"><input name="consent" type="checkbox" required aria-describedby="consent-doc" /><span>Даю согласие на обработку моих данных для ответа на заявку.</span></label>
-              <Link id="consent-doc" to={DOCUMENT_PATHS.consent} target="_blank" rel="noopener">Текст согласия (в новой вкладке)</Link>
-            </div>
-            <p id="lead-status" className="form-status" role="alert" hidden></p>
-            <button className="btn btn-yellow btn-full" type="submit">Отправить заявку</button>
-          </form>
-          <div className="success" id="lead-success" hidden>
-            <span className="icon-tile"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
-            <p>Тестовая заявка сохранена в локальной базе.</p>
-            <button className="btn btn-yellow btn-full" type="button" data-close>Готово</button>
-          </div>
-        </div>
-      </dialog>
-
-      <dialog id="max" aria-labelledby="max-title">
-        <div className="dialog-body">
-          <button className="icon-button" type="button" data-close aria-label="Закрыть"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
-          <h2 id="max-title">Связь в MAX</h2>
-          <p className="dialog-intro">Ссылка на чат пока не указана. Вы можете связаться с нами через заявку.</p>
-          <button className="btn btn-yellow btn-full" type="button" data-open="lead">Оставить заявку</button>
-        </div>
-      </dialog>
+      <LeadDialog lead={lead} calculation={calculation}/>
     </div>
   );
 }

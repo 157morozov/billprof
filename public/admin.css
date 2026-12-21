@@ -1,0 +1,399 @@
+@font-face {
+  font-family: Manrope;
+  src: url('./assets/manrope-cyrillic.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: Manrope;
+  src: url('./assets/manrope-latin.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-206F, U+20BD, U+2191, U+2193, U+2212, U+2215;
+}
+:root {
+  --accent: #fed62e;
+  --ink: #1a1a16;
+  --muted: #62625b;
+  --line: #deded6;
+  --paper: #f8f7f2;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    500 15px/1.5 Manrope,
+    sans-serif;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(28px, 4vw, 46px);
+  letter-spacing: -0.05em;
+  line-height: 1.13;
+}
+h2 {
+  font-size: 22px;
+  letter-spacing: -0.035em;
+}
+p,
+small,
+time {
+  color: var(--muted);
+}
+p {
+  margin: 9px 0 16px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+  font-weight: 700;
+}
+button,
+input,
+textarea,
+select {
+  background: white;
+  border: 1px solid #c9c9bf;
+  border-radius: 9px;
+  min-height: 44px;
+  font: inherit;
+  color: inherit;
+  padding: 10px 13px;
+}
+button,
+select,
+summary,
+input[type='checkbox'] {
+  cursor: pointer;
+}
+button {
+  font-weight: 750;
+  padding-inline: 18px;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.primary,
+nav button[aria-current] {
+  background: var(--accent);
+  border-color: transparent;
+}
+:focus-visible {
+  outline: 3px solid #245ec7;
+  outline-offset: 3px;
+}
+label {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 18px;
+}
+input,
+textarea,
+select {
+  width: 100%;
+  font-size: 16px;
+  min-width: 0;
+  font-weight: 500;
+}
+textarea {
+  resize: vertical;
+}
+fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+[role='alert'] {
+  color: #a22612;
+}
+.login {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.login form {
+  width: min(100%, 440px);
+  padding: clamp(22px, 5vw, 44px);
+  background: white;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 18px;
+}
+.login h1 {
+  font-size: 30px;
+  margin-top: 24px;
+}
+.login a {
+  text-align: center;
+  font-size: 14px;
+}
+.panel {
+  display: grid;
+  grid-template-columns: 235px minmax(0, 1fr);
+}
+aside {
+  height: 100svh;
+  position: sticky;
+  top: 0;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  padding: 36px 20px;
+  gap: 50px;
+  border-right: 1px solid var(--line);
+}
+aside img {
+  margin-left: 12px;
+}
+aside button {
+  text-align: left;
+  border: none;
+}
+aside > button {
+  margin-top: auto;
+}
+nav {
+  display: grid;
+  gap: 6px;
+}
+.panel main {
+  width: min(92%, 930px);
+  min-width: 0;
+  margin: 0 auto;
+  padding: 46px 0;
+}
+header,
+.save,
+.tools,
+.date,
+.dates,
+.dates label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header,
+.save {
+  justify-content: space-between;
+}
+header {
+  margin-bottom: 28px;
+}
+header a {
+  white-space: nowrap;
+  font-size: 14px;
+}
+section,
+.lead,
+.empty {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(18px, 3vw, 34px);
+  margin-bottom: 16px;
+}
+section fieldset {
+  margin-top: 24px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 22px;
+}
+legend {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+.dates {
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.dates label {
+  margin: 0 0 0 auto;
+  min-height: 44px;
+  cursor: pointer;
+}
+input[type='checkbox'] {
+  accent-color: var(--ink);
+  min-height: 20px;
+  width: 20px;
+  height: 20px;
+}
+.date {
+  gap: 6px;
+}
+.date select {
+  width: auto;
+  padding-inline: 8px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 24px;
+}
+.save {
+  position: sticky;
+  bottom: 0;
+  background: var(--paper);
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.tools {
+  margin: 22px 0;
+}
+.tools select {
+  width: auto;
+}
+.empty {
+  text-align: center;
+  padding-block: 90px;
+}
+.empty h2 {
+  margin-top: 16px;
+}
+.lead {
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.lead summary {
+  display: grid;
+  grid-template-columns: 114px 1fr 1.4fr auto;
+  align-items: center;
+  padding: 20px;
+  gap: 14px;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+.lead summary strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.tag {
+  padding: 5px 10px;
+  width: fit-content;
+  background: #efefeb;
+  font-size: 14px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.new {
+  background: #ffea94;
+}
+.working {
+  background: #dcecff;
+}
+.done {
+  background: #d7f3d9;
+}
+.lead form {
+  padding: 20px;
+  border-top: 1px solid var(--line);
+}
+.lead small {
+  display: block;
+  margin: 14px 0;
+}
+.lead button {
+  margin-top: 16px;
+}
+.message {
+  white-space: pre-line;
+}
+.quote {
+  padding: 16px;
+  background: var(--paper);
+  border-radius: 10px;
+  margin-top: 16px;
+}
+.quote p {
+  margin: 4px 0 0;
+}
+@media (hover: hover) {
+  button:enabled:hover {
+    background: #ecebe4;
+  }
+  .primary:enabled:hover,
+  nav button[aria-current]:hover {
+    background: #f3c510;
+  }
+}
+@media (max-width: 980px) {
+  .panel {
+    display: block;
+  }
+  aside {
+    height: auto;
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    padding: 12px 4%;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  aside img {
+    margin: 6px 0;
+    width: 136px;
+    height: auto;
+  }
+  aside > button {
+    grid-area: 1/2;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: span 2;
+    gap: 2px;
+  }
+  aside button {
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+  .panel main {
+    padding-block: 26px;
+  }
+}
+@media (max-width: 700px) {
+  .grid {
+    grid-template-columns: 100%;
+  }
+  .tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .lead summary {
+    display: flex;
+    align-items: start;
+    gap: 6px;
+    flex-direction: column;
+  }
+  .dates {
+    gap: 10px;
+  }
+  .dates label {
+    margin: 0;
+  }
+  .save {
+    font-size: 14px;
+  }
+  header a {
+    font-size: 13px;
+  }
+}
